@@ -115,9 +115,8 @@ class IntrusionDetectionGUI extends JFrame {
         setLayout(new BorderLayout(10, 10));
 
         initializeSampleData();
-        createHeaderPanel();
+        createTopPanel();
         createMainPanel();
-        createFilterPanel();
         createFooterPanel();
         displayLogs(intrusionLogs);
 
@@ -136,7 +135,23 @@ class IntrusionDetectionGUI extends JFrame {
             "INTRUSION: Multiple failed login attempts - IP: 192.168.1.120, User: guest",
             "INTRUSION: XSS attack detected - Script: <script>alert('xss')</script>",
             "INTRUSION: Multiple failed login attempts - IP: 192.168.1.115, User: admin",
-            "INTRUSION: Unauthorized file access - File: /etc/passwd"
+            "INTRUSION: Unauthorized file access - File: /etc/passwd",
+            "INTRUSION: Malware detected - File: C:\\Windows\\System32\\suspicious.exe, Signature: Trojan.Generic",
+            "INTRUSION: DDoS attack detected - Target: 203.0.113.5, Packets: 1000000/sec",
+            "INTRUSION: Privilege escalation attempt - User: guest, Target: root access",
+            "INTRUSION: Buffer overflow attempt - Application: Apache, Memory: 0x7fff0000",
+            "INTRUSION: DNS spoofing detected - Query: google.com, Response IP: 192.168.1.1",
+            "INTRUSION: Man-in-the-middle attack - Protocol: HTTPS, Certificate mismatch detected",
+            "INTRUSION: Unauthorized SSH access - IP: 203.0.113.100, Port: 22, Failed key authentication",
+            "INTRUSION: Rootkit installation attempt - Process: svchost.exe, Suspicious module detected",
+            "INTRUSION: Phishing email detected - Sender: noreply@paypa1.com, Subject: Verify Account",
+            "INTRUSION: Zero-day exploit attempt - Vulnerability: CVE-Unknown, Payload: shellcode injection",
+            "INTRUSION: Crypto-mining malware - IP: 192.168.1.77, CPU Usage: 95%, Process: miner.exe",
+            "INTRUSION: Command injection detected - Input: ../../../etc/passwd, Attempted directory traversal",
+            "INTRUSION: Unauthorized API access - Token: stolen_bearer_token_xyz123, Multiple requests detected",
+            "INTRUSION: Ransomware activity - Files encrypted: 5000, Extension: .locked, Ransom note: decrypt.txt",
+            "INTRUSION: Backdoor access detected - Port: 4444, Reverse shell connection from 10.20.30.40",
+            "INTRUSION: Backdoor access detected - Port: 4444, Reverse shell connection from 10.20.30.40"
         };
 
         for (int i = 0; i < rawLogs.length; i++) {
@@ -146,7 +161,10 @@ class IntrusionDetectionGUI extends JFrame {
         }
     }
 
-    private void createHeaderPanel() {
+    private void createTopPanel() {
+        JPanel topPanel = new JPanel(new BorderLayout());
+        
+        // Header Panel
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(new Color(70, 130, 180));
         headerPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -171,7 +189,61 @@ class IntrusionDetectionGUI extends JFrame {
         addButton.addActionListener(e -> showAddLogDialog());
         headerPanel.add(addButton, BorderLayout.EAST);
 
-        add(headerPanel, BorderLayout.NORTH);
+        topPanel.add(headerPanel, BorderLayout.NORTH);
+
+        // Filter Panel
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        filterPanel.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(Color.GRAY), "Filter & Sort Options", 0, 0, new Font("Arial", Font.BOLD, 12)));
+
+        JLabel filterLabel = new JLabel("Filter by Type:");
+        filterLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        filterComboBox = new JComboBox<>(new String[]{"All", "Multiple failed login attempts", 
+            "Port scanning detected", "SQL injection attempt", "Brute force attack", 
+            "XSS attack detected", "Unauthorized file access", "Malware detected",
+            "DDoS attack detected", "Privilege escalation attempt", "Buffer overflow attempt",
+            "DNS spoofing detected", "Man-in-the-middle attack", "Unauthorized SSH access",
+            "Rootkit installation attempt", "Phishing email detected", "Zero-day exploit attempt",
+            "Crypto-mining malware", "Command injection detected", "Unauthorized API access",
+            "Ransomware activity", "Backdoor access detected"});
+        filterComboBox.setFont(new Font("Arial", Font.PLAIN, 12));
+        filterComboBox.addActionListener(e -> applyFilter());
+
+        JLabel sortLabel = new JLabel("Sort by:");
+        sortLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        
+        sortByIdRadio = new JRadioButton("Log ID", true);
+        sortByIdRadio.setFont(new Font("Arial", Font.PLAIN, 12));
+        sortByIdRadio.addActionListener(e -> applySort());
+
+        sortByTypeRadio = new JRadioButton("Intrusion Type", false);
+        sortByTypeRadio.setFont(new Font("Arial", Font.PLAIN, 12));
+        sortByTypeRadio.addActionListener(e -> applySort());
+
+        ButtonGroup sortGroup = new ButtonGroup();
+        sortGroup.add(sortByIdRadio);
+        sortGroup.add(sortByTypeRadio);
+
+        JButton refreshButton = new JButton("Refresh");
+        refreshButton.setFont(new Font("Arial", Font.BOLD, 12));
+        refreshButton.addActionListener(e -> {
+            filterComboBox.setSelectedItem("All");
+            sortByIdRadio.setSelected(true);
+            displayLogs(intrusionLogs);
+        });
+
+        filterPanel.add(filterLabel);
+        filterPanel.add(filterComboBox);
+        filterPanel.add(Box.createHorizontalStrut(20));
+        filterPanel.add(sortLabel);
+        filterPanel.add(sortByIdRadio);
+        filterPanel.add(sortByTypeRadio);
+        filterPanel.add(Box.createHorizontalStrut(20));
+        filterPanel.add(refreshButton);
+
+        topPanel.add(filterPanel, BorderLayout.SOUTH);
+        
+        add(topPanel, BorderLayout.NORTH);
     }
 
     private void createMainPanel() {
@@ -219,54 +291,6 @@ class IntrusionDetectionGUI extends JFrame {
 
         mainPanel.add(splitPane, BorderLayout.CENTER);
         add(mainPanel, BorderLayout.CENTER);
-    }
-
-    private void createFilterPanel() {
-        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        filterPanel.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createLineBorder(Color.GRAY), "Filter & Sort Options", 0, 0, new Font("Arial", Font.BOLD, 12)));
-
-        JLabel filterLabel = new JLabel("Filter by Type:");
-        filterLabel.setFont(new Font("Arial", Font.BOLD, 12));
-        filterComboBox = new JComboBox<>(new String[]{"All", "Multiple failed login attempts", 
-            "Port scanning detected", "SQL injection attempt", "Brute force attack", 
-            "XSS attack detected", "Unauthorized file access"});
-        filterComboBox.setFont(new Font("Arial", Font.PLAIN, 12));
-        filterComboBox.addActionListener(e -> applyFilter());
-
-        JLabel sortLabel = new JLabel("Sort by:");
-        sortLabel.setFont(new Font("Arial", Font.BOLD, 12));
-        
-        sortByIdRadio = new JRadioButton("Log ID", true);
-        sortByIdRadio.setFont(new Font("Arial", Font.PLAIN, 12));
-        sortByIdRadio.addActionListener(e -> applySort());
-
-        sortByTypeRadio = new JRadioButton("Intrusion Type", false);
-        sortByTypeRadio.setFont(new Font("Arial", Font.PLAIN, 12));
-        sortByTypeRadio.addActionListener(e -> applySort());
-
-        ButtonGroup sortGroup = new ButtonGroup();
-        sortGroup.add(sortByIdRadio);
-        sortGroup.add(sortByTypeRadio);
-
-        JButton refreshButton = new JButton("Refresh");
-        refreshButton.setFont(new Font("Arial", Font.BOLD, 12));
-        refreshButton.addActionListener(e -> {
-            filterComboBox.setSelectedItem("All");
-            sortByIdRadio.setSelected(true);
-            displayLogs(intrusionLogs);
-        });
-
-        filterPanel.add(filterLabel);
-        filterPanel.add(filterComboBox);
-        filterPanel.add(Box.createHorizontalStrut(20));
-        filterPanel.add(sortLabel);
-        filterPanel.add(sortByIdRadio);
-        filterPanel.add(sortByTypeRadio);
-        filterPanel.add(Box.createHorizontalStrut(20));
-        filterPanel.add(refreshButton);
-
-        add(filterPanel, BorderLayout.BEFORE_FIRST_LINE);
     }
 
     private void createFooterPanel() {
